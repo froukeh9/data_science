@@ -1,0 +1,102 @@
+---
+title: "ARI klachten"
+author: "FH"
+date: "2025-08-20"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+```{r}
+library(dplyr)
+library(tidyr)
+library(ggplot2)
+```
+
+
+```{r}
+klachten <- read.csv2(file = url("https://data.rivm.nl/covid-19/ARI_Infectieradar_symptomen_per_dag.csv"))
+```
+
+```{r}
+per_jaar <- klachten %>%
+  separate(Date_of_statistics, c("jaar", "maand", "dag"), sep = "-", remove = FALSE) %>%
+  filter(!is.na(Perc_ARI_symptoms)) %>%
+  mutate(Perc_ARI_symptoms = Perc_ARI_symptoms/100) %>%
+  group_by(jaar) %>%
+  summarise(gemiddelde = mean(Perc_ARI_symptoms),
+            se = sd(Perc_ARI_symptoms)/sqrt(n())) %>%
+  ungroup()
+
+ggplot(per_jaar, aes(x = jaar, y = gemiddelde)) +
+  geom_bar(stat = "identity", fill = "orange", color = "black") +
+  geom_errorbar(aes(ymin = gemiddelde-se, ymax = gemiddelde+se), color = "black", width = 0.25) +
+  scale_y_continuous(labels = scales::percent_format(accuracy = 1))+
+  xlab("Jaar") +
+  ylab("Gemiddelde klachten") +
+  theme_bw() +
+  theme(text = element_text(size = 21))
+```
+
+```{r}
+per_jaar <- klachten %>%
+  separate(Date_of_statistics, c("jaar", "maand", "dag"), sep = "-", remove = FALSE) %>%
+  filter(!is.na(Perc_ARI_symptoms)) %>%
+  mutate(Perc_ARI_symptoms = Perc_ARI_symptoms/100) %>%
+  group_by(jaar) %>%
+  summarise(gemiddelde = mean(Perc_ARI_symptoms),
+            se = sd(Perc_ARI_symptoms)/sqrt(n())) %>%
+  ungroup() %>%
+  mutate(jaar = as.numeric(jaar))
+
+ggplot(per_jaar, aes(x = jaar, y = gemiddelde)) +
+  geom_point(color = "black", size = 4) +
+  geom_line(color = "black") +
+  geom_errorbar(aes(ymin = gemiddelde-se, ymax = gemiddelde+se), color = "black", width = 0.25) +
+  scale_y_continuous(labels = scales::percent_format(accuracy = 1))+
+  xlab("Jaar") +
+  ylab("Gemiddelde klachten") +
+  theme_bw() +
+  theme(text = element_text(size = 21))
+```
+
+```{r}
+per_jaar <- klachten %>%
+  separate(Date_of_statistics, c("jaar", "maand", "dag"), sep = "-", remove = FALSE) %>%
+  filter(!is.na(Perc_ARI_symptoms)) %>%
+  mutate(Perc_ARI_symptoms = Perc_ARI_symptoms/100) %>%
+  group_by(jaar, maand) %>%
+  summarise(gemiddelde = mean(Perc_ARI_symptoms),
+            se = sd(Perc_ARI_symptoms)/sqrt(n())) %>%
+  ungroup() %>%
+  mutate(jaar = as.numeric(jaar)) %>%
+  mutate(maand = as.numeric(maand))
+
+ggplot(per_jaar, aes(x = maand, y = gemiddelde)) +
+  geom_point(color = "black", size = 3) +
+  geom_line(color = "black") +
+  geom_errorbar(aes(ymin = gemiddelde-se, ymax = gemiddelde+se), color = "black", width = 0.25) +
+  scale_y_continuous(labels = scales::percent_format(accuracy = 1))+
+  scale_x_continuous(breaks = seq(0, 12, 3)) +
+  facet_wrap(~jaar) +
+  xlab("Maand") +
+  ylab("Gemiddelde klachten") +
+  theme_bw() +
+  theme(text = element_text(size = 21))
+```
+
+# Opdracht
+
+* Laad het bestand in: https://data.rivm.nl/covid-19/COVID-19_infectieradar_positieve_testuitslagen_per_week.csv
+* Splits de kolom Date_of_statistic in jaar, maand, dag
+* Pak nu per jaar steeds de eerste meting
+* Plot die in een staafdiagram
+
+```{r}
+#hier je code
+#tip: gebruik code van hierboven
+```
+
+
